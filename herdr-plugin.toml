@@ -1,0 +1,64 @@
+id = "herdr-edge-nav"
+name = "Herdr Edge Nav"
+version = "0.1.0"
+min_herdr_version = "0.7.0"
+description = "Directional pane navigation and resizing that crosses into adjacent tabs and workspaces at pane edges, with configurable wrap"
+platforms = ["linux", "macos"]
+
+# Bind in ~/.config/herdr/config.toml, e.g.:
+#   [[keys.command]]
+#   key = "ctrl+h"
+#   type = "plugin_action"
+#   command = "herdr-edge-nav.nav-left"
+#
+# Options are read from $HERDR_PLUGIN_CONFIG_DIR/herdr-edge-nav.conf
+# (traverse-tabs, traverse-workspace, wrap — all default true, file is
+# created with defaults on first run if missing).
+
+[[actions]]
+id = "nav-left"
+title = "Navigate left (pane -> tab -> wrap)"
+contexts = ["global"]
+command = ["bash", "scripts/nav.sh", "left"]
+
+[[actions]]
+id = "nav-down"
+title = "Navigate down (pane -> workspace -> wrap)"
+contexts = ["global"]
+command = ["bash", "scripts/nav.sh", "down"]
+
+[[actions]]
+id = "nav-up"
+title = "Navigate up (pane -> workspace -> wrap)"
+contexts = ["global"]
+command = ["bash", "scripts/nav.sh", "up"]
+
+[[actions]]
+id = "nav-right"
+title = "Navigate right (pane -> tab -> wrap)"
+contexts = ["global"]
+command = ["bash", "scripts/nav.sh", "right"]
+
+[[actions]]
+id = "resize-left"
+title = "Resize left"
+contexts = ["global"]
+command = ["bash", "scripts/resize.sh", "left"]
+
+[[actions]]
+id = "resize-down"
+title = "Resize down"
+contexts = ["global"]
+command = ["bash", "scripts/resize.sh", "down"]
+
+[[actions]]
+id = "resize-up"
+title = "Resize up"
+contexts = ["global"]
+command = ["bash", "scripts/resize.sh", "up"]
+
+[[actions]]
+id = "resize-right"
+title = "Resize right"
+contexts = ["global"]
+command = ["bash", "scripts/resize.sh", "right"]

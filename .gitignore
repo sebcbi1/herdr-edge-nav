@@ -1,0 +1,11 @@
+# OS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local plugin config (generated at runtime by scripts/lib.sh)
+herdr-edge-nav.conf
