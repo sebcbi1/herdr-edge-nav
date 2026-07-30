@@ -9,10 +9,38 @@ local config = require('herdr-edge-nav.config')
 local OFFSET = { left = -1, up = -1, right = 1, down = 1 }
 local REVERSE = { left = 'right', right = 'left', up = 'down', down = 'up' }
 
+-- `HERDR_BIN_PATH` is only guaranteed for Herdr's own plugin-action
+-- subprocesses, not for a plain interactive pane's shell environment -- so a
+-- pane just running Neovim often won't have it set. And `vim.system()` spawns
+-- directly (no shell, no rc-file sourcing), so a bare "herdr" can fail to
+-- resolve even when it works fine in an interactive shell whose PATH was
+-- extended by rc files rather than the raw process environment. Fall back to
+-- known install locations before giving up on a bare name.
+local KNOWN_HERDR_PATHS = {
+  (vim.env.HOME or '') .. '/.local/bin/herdr',
+  '/opt/homebrew/bin/herdr',
+  '/usr/local/bin/herdr',
+}
+
 ---Resolve the herdr binary path.
 ---@return string
 function M.herdr_bin()
-  return config.herdr_bin or vim.env.HERDR_BIN_PATH or 'herdr'
+  if config.herdr_bin then
+    return config.herdr_bin
+  end
+  if vim.env.HERDR_BIN_PATH and vim.env.HERDR_BIN_PATH ~= '' then
+    return vim.env.HERDR_BIN_PATH
+  end
+  local from_path = vim.fn.exepath('herdr')
+  if from_path ~= '' then
+    return from_path
+  end
+  for _, path in ipairs(KNOWN_HERDR_PATHS) do
+    if vim.fn.executable(path) == 1 then
+      return path
+    end
+  end
+  return 'herdr'
 end
 
 ---Check if Neovim is running inside a Herdr session.
