@@ -86,3 +86,44 @@ walk_to_edge() {
         i=$((i + 1))
     done
 }
+
+# is_vim_pane <pane_id> -> true if that pane's foreground process is vim/nvim
+# (or a variant: view, gvim, nvim-qt, vimdiff, ...). Used so a bound nav/resize
+# chord can be forwarded into Neovim instead of acted on directly, letting the
+# herdr-edge-nav Neovim plugin own edge-crossing for its own window splits.
+is_vim_pane() {
+    local pane_id=$1 info
+    [ -n "$pane_id" ] || return 1
+    info=$("$herdr_bin" pane process-info --pane "$pane_id" 2>/dev/null) || return 1
+    printf '%s' "$info" | grep -qiE '"name"[[:space:]]*:[[:space:]]*"(g?(view|l?n?vim?x?)(diff)?)"'
+}
+
+# resolve_bound_key <action_id> <fallback_key> -> the chord bound in
+# config.toml to `herdr-edge-nav.<action_id>` (e.g. "ctrl+left"), or
+# <fallback_key> if no such binding exists. Scans [[keys.command]] blocks,
+# skipping commented-out lines. Assumes the real-world field order
+# (key, type, command) that every herdr-edge-nav config example uses -- same
+# fragile-by-design tradeoff the JSON greps elsewhere in this file make.
+resolve_bound_key() {
+    local action_id=$1 fallback=$2 config_path value
+    config_path="${HERDR_CONFIG_PATH:-$HOME/.config/herdr/config.toml}"
+    if [ -r "$config_path" ]; then
+        value=$(awk -v want="herdr-edge-nav.${action_id}" '
+            /^[[:space:]]*#/ { next }
+            /^[[:space:]]*\[\[keys\.command\]\]/ { key=""; type=""; command=""; next }
+            /^[[:space:]]*key[[:space:]]*=/ {
+                line=$0; sub(/^[^"]*"/, "", line); sub(/".*/, "", line); key=line
+            }
+            /^[[:space:]]*type[[:space:]]*=/ {
+                line=$0; sub(/^[^"]*"/, "", line); sub(/".*/, "", line); type=line
+            }
+            /^[[:space:]]*command[[:space:]]*=/ {
+                line=$0; sub(/^[^"]*"/, "", line); sub(/".*/, "", line); command=line
+                if (type == "plugin_action" && command == want) {
+                    print key
+                }
+            }
+        ' "$config_path" 2>/dev/null | tail -n 1)
+    fi
+    printf '%s' "${value:-$fallback}"
+}

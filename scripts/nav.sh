@@ -4,6 +4,22 @@ cd "$(dirname "$0")"
 . ./lib.sh
 
 direction=${1:?usage: nav.sh left|right|up|down}
+
+# If the focused pane is running Neovim, forward the bound chord into it
+# instead of acting directly. The herdr-edge-nav Neovim plugin owns
+# edge-crossing for its own window splits and calls back into `herdr` itself
+# once it reaches its own edge -- forwarding here unconditionally would loop.
+if is_vim_pane "$pane_id"; then
+    case "$direction" in
+        left) default_key="ctrl+left" ;;
+        right) default_key="ctrl+right" ;;
+        up) default_key="ctrl+up" ;;
+        down) default_key="ctrl+down" ;;
+    esac
+    key=$(resolve_bound_key "nav-$direction" "$default_key")
+    exec "$herdr_bin" pane send-keys "$pane_id" "$key"
+fi
+
 axis=$(axis_for_direction "$direction")
 offset=$(offset_for_direction "$direction")
 opposite=$(opposite_direction "$direction")
