@@ -163,3 +163,14 @@ derived from `config.toml` (`at_edge`, `neovim_amount`, `ignored_filetypes`,
 - `scripts/resize.sh` — pane resize logic; forwards to Neovim when it's the focused pane.
 - `lua/herdr-edge-nav/` — the Neovim plugin (`config.lua` reads config.toml + herdr-edge-nav.conf, `herdr.lua` wraps the `herdr` CLI, `win.lua` handles Neovim window-edge detection, `nav.lua`/`resize.lua` implement the seamless behavior, `init.lua` is the public API).
 - `plugin/herdr-edge-nav.lua` — autoload bootstrap gated on `HERDR_ENV`.
+
+## Credits
+
+Neovim-side behavior ported from and inspired by
+[herdr-splits.nvim](https://github.com/lmilojevicc/herdr-splits.nvim) by
+[lmilojevicc](https://github.com/lmilojevicc) — thanks for the original
+implementation this plugin builds on.
+
+## License
+
+[MIT](LICENSE)
