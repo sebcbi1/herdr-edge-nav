@@ -65,7 +65,7 @@ wrap=true
 ## Neovim integration
 
 Herdr intercepts a bound chord before it ever reaches the focused pane — so
-without this integration, pressing `ctrl+left` while Neovim is running in a
+without this integration, pressing `ctrl+h` while Neovim is running in a
 Herdr pane jumps straight to a neighboring Herdr pane/tab/workspace, with no
 awareness of Neovim's own window splits. This plugin fixes that: the same
 keys move between Neovim splits first, and only cross into Herdr once
@@ -73,7 +73,7 @@ Neovim itself is at a window edge.
 
 **Installation only — no `setup()` call needed.** `~/.config/herdr/config.toml`
 stays the single source of truth for which chords are bound; on startup, if
-`HERDR_ENV == '1'`, the plugin reads whichever `ctrl+left`-style chords are
+`HERDR_ENV == '1'`, the plugin reads whichever `ctrl+h`-style chords are
 already bound to `herdr-edge-nav.nav-*`/`herdr-edge-nav.resize-*` there and
 wires up matching Neovim keymaps automatically. Outside a Herdr session it's
 a complete no-op. Rebind a key in `config.toml` and reload — both the plain
@@ -83,7 +83,7 @@ shell pane behavior and the Neovim keymap follow automatically.
 
 ```lua
 vim.pack.add({
-  { src = 'https://github.com/<you>/herdr-edge-nav', name = 'herdr-edge-nav' },
+  { src = 'https://github.com/sebcbi1/herdr-edge-nav', name = 'herdr-edge-nav' },
   -- Local development: { src = '/path/to/herdr-edge-nav', name = 'herdr-edge-nav' },
 })
 ```
@@ -92,7 +92,7 @@ vim.pack.add({
 
 ```lua
 {
-  '<you>/herdr-edge-nav',
+  'sebcbi1/herdr-edge-nav',
   cond = vim.env.HERDR_ENV == '1',
   event = 'VeryLazy',
 }
@@ -101,26 +101,26 @@ vim.pack.add({
 ### packer.nvim
 
 ```lua
-use '<you>/herdr-edge-nav'
+use 'sebcbi1/herdr-edge-nav'
 ```
 
 ### Scope boundary
 
 Only direct (non-prefix) chords are auto-derived — matching every real
-`herdr-edge-nav` binding (`ctrl+left`, `alt+left`, ...). A `"prefix+h"`-style
+`herdr-edge-nav` binding (`ctrl+h`, `alt+h`, ...). A `"prefix+h"`-style
 binding isn't a single terminal chord and can't be forwarded into Neovim via
 `herdr pane send-keys` the same way, so it won't produce a Neovim keymap.
 
 ### How it works
 
 ```text
-You press ctrl+left in a Herdr pane running Neovim:
+You press ctrl+h in a Herdr pane running Neovim:
 
   ┌─ Herdr intercepts the key (plugin_action keybind), scripts/nav.sh runs
   │
   ├─ Is the focused pane running Neovim? (herdr pane process-info)
   │   │
-  │   ├─ YES → forward "ctrl+left" into that pane (herdr pane send-keys)
+  │   ├─ YES → forward "ctrl+h" into that pane (herdr pane send-keys)
   │   │         └─ the Neovim plugin receives it as a normal keypress
   │   │              ├─ a window to the left? → move within Neovim
   │   │              └─ at Neovim's own edge? → herdr pane focus/tab/workspace
@@ -136,7 +136,7 @@ Full feature set on the Neovim side, ported from
 author's sibling project, generalized here to also cross workspaces on the
 vertical axis, not just tabs horizontally):
 
-- Count-prefix (`3<C-Left>` moves three splits left).
+- Count-prefix (`3<C-h>` moves three splits left).
 - Sidebar/floating-window awareness (neo-tree, snacks, aerial, Trouble,
   dadbod-ui, quickfix, and true floating windows never get resize/nav
   trapped inside them; embedded floats like a snacks explorer float are
